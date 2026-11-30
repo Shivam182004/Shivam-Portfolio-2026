@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import MascotStage from "./mascot/MascotStage";
 import type { LookTarget, Mood } from "./mascot/Mascot3D";
-import { MobileRow, Orbit } from "./Orbit";
-import type { OrbitHandle } from "./Orbit";
+import { Dock, MobileRow } from "./Dock";
+import { DeskWidgets, DockHint } from "./DeskWidgets";
+import { ChatBot } from "./ChatBot";
 import Popup from "./Popup";
 import NowLooping from "./NowLooping";
-import { RotateIcon } from "./icons";
 import WorkPanel from "./panels/WorkPanel";
 import ProjectsPanel from "./panels/ProjectsPanel";
 import CommunityPanel from "./panels/CommunityPanel";
@@ -33,15 +33,8 @@ const panelWidth: Record<PanelId, number> = {
   contact: 500,
 };
 
-const stars = [
-  { x: "8%", y: "18%", s: 10, d: 0 },
-  { x: "91%", y: "14%", s: 8, d: 1.2 },
-  { x: "17%", y: "62%", s: 7, d: 2.1 },
-  { x: "84%", y: "58%", s: 11, d: 0.6 },
-  { x: "46%", y: "9%", s: 6, d: 1.8 },
-  { x: "70%", y: "80%", s: 7, d: 2.7 },
-  { x: "30%", y: "34%", s: 5, d: 3.2 },
-];
+// Half-width the robot needs on screen when a panel is open (the dock lives to its left)
+const DOCK_HUB_HALF = 215;
 
 type OpenState = { id: PanelId; trigger: HTMLElement | null; placement: Placement };
 
@@ -49,12 +42,10 @@ export default function Universe() {
   const reduced = !!useReducedMotion();
   const [open, setOpen] = useState<OpenState | null>(null);
   const [mood, setMood] = useState<Mood>("idle");
-  const [dragged, setDragged] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const regionRef = useRef<HTMLDivElement>(null);
   const mascotRef = useRef<HTMLDivElement>(null);
-  const orbitRef = useRef<OrbitHandle>(null);
   const look = useRef<LookTarget>({ x: 0, y: 0, hover: false });
   const moodTimer = useRef<number | undefined>(undefined);
   const openRef = useRef(open);
@@ -75,12 +66,20 @@ export default function Universe() {
     const root = rootRef.current;
     if (!region || !root) return { mode: "sheet", hub: IDLE_HUB };
     const rootTop = root.getBoundingClientRect().top;
+    const regionBox = { left: region.offsetLeft, top: rootTop + region.offsetTop, width: region.offsetWidth, height: region.offsetHeight };
+
+    // The dock sits on the left edge, so panels always open to the right of the robot,
+    // level with the clicked icon.
+    const button = Array.from(document.querySelectorAll<HTMLElement>(`[data-hub-id="${id}"]`)).find((b) => b.offsetParent !== null);
+    const rect = button?.getBoundingClientRect();
+    const regionCenterY = regionBox.top + regionBox.height / 2;
+    const iconY = rect ? rect.top + rect.height / 2 : regionCenterY;
     return computePlacement({
       vw: window.innerWidth,
       vh: window.innerHeight,
-      region: { left: region.offsetLeft, top: rootTop + region.offsetTop, width: region.offsetWidth, height: region.offsetHeight },
-      rx: orbitRef.current?.getRadii().rx ?? 400,
-      icon: orbitRef.current?.getIcon(id) ?? null,
+      region: regionBox,
+      rx: DOCK_HUB_HALF,
+      icon: { x: regionBox.width / 2, y: regionBox.height / 2 + (iconY - regionCenterY) / 0.86 },
       panelWidth: panelWidth[id],
     });
   }, []);
@@ -163,16 +162,22 @@ export default function Universe() {
       look.current.hover = false;
       return;
     }
-    const orbit = orbitRef.current;
-    const p = orbit?.getIcon(id);
-    if (!orbit || !p) return;
-    const c = orbit.getCenter();
-    const { rx, ry } = orbit.getRadii();
+    const button = Array.from(document.querySelectorAll<HTMLElement>(`[data-hub-id="${id}"]`)).find((b) => b.offsetParent !== null);
+    const mascot = mascotRef.current?.getBoundingClientRect();
+    if (!button || !mascot) return;
+    const rect = button.getBoundingClientRect();
+    const dx = rect.left + rect.width / 2 - (mascot.left + mascot.width / 2);
+    const dy = rect.top + rect.height / 2 - (mascot.top + mascot.height * 0.4);
     look.current = {
-      x: Math.max(-1, Math.min(1, (p.x - c.x) / rx)),
-      y: Math.max(-1, Math.min(1, -(p.y - c.y) / ry)),
+      x: Math.max(-1, Math.min(1, dx / (window.innerWidth / 2))),
+      y: Math.max(-1, Math.min(1, -dy / (window.innerHeight / 2))),
       hover: true,
     };
+  }, []);
+
+  // The robot glances toward the chat while someone is typing to it
+  const onChatFocus = useCallback((focused: boolean) => {
+    look.current = focused ? { x: 0.75, y: 0.05, hover: true } : { x: 0, y: 0, hover: false };
   }, []);
 
   const welcome = useCallback(() => {
@@ -194,15 +199,13 @@ export default function Universe() {
           <span className="hidden font-body text-[13px] font-normal text-muted sm:inline">/ {site.role}</span>
         </p>
         <div className="flex items-center gap-5">
-          <p
-            className={`hidden items-center gap-2 text-[13px] text-muted transition-opacity duration-700 md:flex ${dragged || open ? "opacity-0" : "opacity-100"}`}
-            aria-hidden
-          >
-            <RotateIcon width={15} height={15} /> Drag the orbit to spin it
-          </p>
           <NowLooping />
         </div>
       </header>
+
+      <Dock activeId={open?.id ?? null} reduced={reduced} onSelect={openPanel} onHover={onHover} />
+      <DockHint reduced={reduced} />
+      <DeskWidgets hidden={!!open} reduced={reduced} />
 
       <main>
         <motion.div
@@ -211,28 +214,20 @@ export default function Universe() {
           animate={{ x: hub.x, y: hub.y, scale: hub.scale }}
           transition={reduced ? { duration: 0.01 } : { type: "spring", stiffness: 140, damping: 22 }}
         >
-          <div className="hidden md:block">
-            <Orbit
-              ref={orbitRef}
-              activeId={open?.id ?? null}
-              paused={!!open}
-              reduced={reduced}
-              onSelect={openPanel}
-              onHover={onHover}
-              onPoke={() => {
-                close(false);
-                react("wave", 1800);
-              }}
-              onDragStart={() => setDragged(true)}
-            />
-          </div>
-
           <div
             ref={mascotRef}
             className="pointer-events-none relative mx-auto h-[260px] w-[260px] md:absolute md:left-1/2 md:top-1/2 md:h-[min(80%,520px)] md:w-auto md:-translate-x-1/2 md:-translate-y-1/2 md:aspect-square"
           >
             <div className="absolute inset-[10%] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.95)_0%,rgba(255,255,255,0)_68%)]" aria-hidden />
             <MascotStage mood={mood} look={look} reduced={reduced} onReady={welcome} />
+            {/* Anchored beside the robot's face so the conversation feels like it comes from the robot */}
+            <ChatBot
+              hidden={!!open}
+              reduced={reduced}
+              onMood={react}
+              onOpenPanel={openFromCta}
+              onFocusChange={onChatFocus}
+            />
           </div>
         </motion.div>
 
@@ -259,9 +254,9 @@ export default function Universe() {
 
           <div className="flex max-w-[430px] flex-col items-center gap-4 lg:items-start">
             <p className="text-balance text-[17px] leading-snug">
-              I&apos;m a tech guy who enjoys building useful, delightful digital experiences.
+              I love building things people actually need. I care about the code, the customer and the business behind it.
             </p>
-            <p className="-mt-2 text-[14px] text-muted">Click around my universe to explore my work, community, and story.</p>
+            <p className="-mt-2 text-[14px] text-muted">Click around my universe to see what I build, who I build with, and how I think.</p>
             <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
               <button type="button" className="btn btn-primary" onClick={() => openFromCta("work")}>
                 Explore My Universe
@@ -302,16 +297,6 @@ function Backdrop() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(42,40,37,.16)_1px,transparent_0)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_50%_45%,#000_30%,transparent_80%)]" />
-      {stars.map((s, i) => (
-        <svg
-          key={i}
-          className="twinkle absolute text-ink/40"
-          style={{ left: s.x, top: s.y, width: s.s * 2, height: s.s * 2, animationDelay: `${s.d}s` }}
-          viewBox="0 0 20 20"
-        >
-          <path d="M10 0c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10C6 9.2 9.2 6 10 0Z" fill="currentColor" />
-        </svg>
-      ))}
     </div>
   );
 }

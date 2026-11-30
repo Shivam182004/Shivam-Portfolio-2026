@@ -6,7 +6,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-export type Mood = "idle" | "wave" | "celebrate" | "thumbs";
+export type Mood = "idle" | "wave" | "celebrate" | "thumbs" | "think" | "talk";
 export type LookTarget = { x: number; y: number; hover: boolean };
 
 const C = {
@@ -106,7 +106,7 @@ function Robot({
     p: {
       lookX: 0, lookY: 0,
       rz: 0.1, rx: 0, ez: 0.1, ex: -0.15,
-      thumb: 0, happy: 0, jump: 0, spin: 0, roll: 0,
+      thumb: 0, happy: 0, jump: 0, spin: 0, roll: 0, think: 0, talk: 0,
     },
   });
 
@@ -145,6 +145,11 @@ function Robot({
       tRoll = Math.sin(t * 7) * 0.03 * motion;
     }
 
+    const tThink = mood === "think" ? 1 : 0;
+    const tTalk = mood === "talk" ? 1 : 0;
+    p.think = d(p.think, tThink, 7, dt);
+    p.talk = d(p.talk, tTalk, 9, dt);
+
     p.rz = d(p.rz, tz, 6, dt);
     p.rx = d(p.rx, tx, 6, dt);
     p.ez = d(p.ez, tez, 12, dt);
@@ -172,13 +177,15 @@ function Robot({
       head.current.position.y = 1.12 + breathe * 0.012;
       head.current.rotation.y = p.lookX * 0.55;
       head.current.rotation.x = -p.lookY * 0.28;
-      head.current.rotation.z = p.roll - p.lookX * 0.04;
+      head.current.rotation.z = p.roll - p.lookX * 0.04 + p.think * 0.16;
+      head.current.rotation.x += p.think * 0.08;
+      head.current.position.y += Math.sin(t * 9) * 0.014 * p.talk * motion;
     }
 
     // Eyes: gaze, blink, happy squint
     if (eyes.current) {
-      eyes.current.position.x = p.lookX * 0.09;
-      eyes.current.position.y = p.lookY * 0.05;
+      eyes.current.position.x = p.lookX * 0.09 - p.think * 0.05;
+      eyes.current.position.y = p.lookY * 0.05 + p.think * 0.05;
     }
     if (!reduced && t > s.blinkAt && s.blink === 0) s.blink = 0.001;
     if (s.blink > 0) {
@@ -197,7 +204,8 @@ function Robot({
     if (happyEyes.current) happyEyes.current.visible = happyOn;
     if (mouth.current) {
       const m = 0.6 + p.happy * 0.55;
-      mouth.current.scale.set(m, 0.6 + p.happy * 0.7, 1);
+      const talking = p.talk * (0.15 + Math.abs(Math.sin(t * 13)) * 0.9 * motion);
+      mouth.current.scale.set(m, 0.6 + p.happy * 0.7 + talking, 1);
     }
 
     // Arms
@@ -223,7 +231,8 @@ function Robot({
       (shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.9 - lift * 0.8;
     }
     if (antenna.current) {
-      (antenna.current.material as THREE.MeshBasicMaterial).color.set(p.happy > 0.5 ? C.glow : C.accent);
+      const thinkingPulse = p.think > 0.5 && Math.sin(t * 10) > 0;
+      (antenna.current.material as THREE.MeshBasicMaterial).color.set(p.happy > 0.5 || thinkingPulse ? C.glow : C.accent);
     }
 
     // Celebration sparks

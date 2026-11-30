@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Caveat, Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/content";
 import ClickSounds from "@/components/ClickSounds";
 
 const space = Space_Grotesk({ variable: "--font-space", subsets: ["latin"], display: "swap" });
+const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"], display: "swap" });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${space.variable} ${inter.variable}`}>
+    <html lang="en" className={`${space.variable} ${inter.variable} ${hand.variable}`}>
       <body>
         {children}
         <ClickSounds />

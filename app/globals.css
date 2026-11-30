@@ -9,6 +9,7 @@
   --color-accent-deep: #c1450e;
   --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Bradley Hand", cursive;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -78,13 +79,8 @@ body {
     box-shadow 0.25s;
   cursor: pointer;
 }
-.orb-slot .orb {
-  width: 100%;
-  height: 100%;
-}
 .orb:hover,
 .orb:focus-visible {
-  transform: scale(1.14);
   color: var(--color-accent-deep);
   box-shadow:
     0 1px 0 #fff inset,
@@ -94,26 +90,38 @@ body {
   background: var(--color-paper-hi);
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.22), 0 10px 24px -10px rgba(70, 44, 10, 0.4);
-  transform: scale(1.08);
 }
 .orb:active {
   transform: scale(0.96);
 }
 
-.orb-slot {
+/* ---------- Dock (left edge, magnifies around the cursor) ---------- */
+.dock-item {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: 12px;
+  top: 50%;
   will-change: transform;
 }
-.orb-slot:hover {
+.dock-item:hover,
+.dock-item:has(:focus-visible) {
   z-index: 5;
 }
-.orb-label {
+.dock-icon {
   position: absolute;
-  top: calc(100% + 10px);
-  left: 50%;
-  translate: -50% 0;
+  inset: 0;
+  transform-origin: left center;
+  will-change: transform;
+}
+.dock-icon .orb {
+  width: 100%;
+  height: 100%;
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.dock-label {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--size, 48px) * var(--s, 1) + 14px);
+  translate: 0 -50%;
   white-space: nowrap;
   padding: 6px 12px;
   border-radius: 9999px;
@@ -124,23 +132,15 @@ body {
   pointer-events: none;
   opacity: 0;
   scale: 0.85;
-  transform-origin: 50% 0;
+  transform-origin: 0 50%;
   transition:
     opacity 0.18s,
     scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.orb-slot:hover .orb-label,
-.orb-slot:has(:focus-visible) .orb-label {
+.dock-item:hover .dock-label,
+.dock-item:has(:focus-visible) .dock-label {
   opacity: 1;
   scale: 1;
-}
-
-.orbit-root {
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-.orbit-root[data-ready] {
-  opacity: 1;
 }
 
 /* ---------- Buttons & fields ---------- */
@@ -245,6 +245,73 @@ body {
   box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.16);
 }
 
+/* ---------- Chat bubbles (messaging-app style) ---------- */
+.chat-body {
+  --chat-bg: #f3ecdf;
+  background-color: var(--chat-bg);
+  background-image: radial-gradient(rgba(70, 44, 10, 0.07) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+.wa-bubble {
+  position: relative;
+  max-width: 86%;
+  padding: 6px 10px 6px 11px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.38;
+  box-shadow: 0 1px 1px rgba(70, 44, 10, 0.16);
+  overflow-wrap: anywhere;
+}
+.wa-in {
+  align-self: flex-start;
+  background: #fff;
+  border-top-left-radius: 2px;
+}
+.wa-out {
+  align-self: flex-end;
+  background: #ffe2d0;
+  border-top-right-radius: 2px;
+}
+.wa-in.wa-tail::before,
+.wa-out.wa-tail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 13px;
+}
+.wa-in.wa-tail::before {
+  left: -8px;
+  background: #fff;
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+.wa-out.wa-tail::before {
+  right: -8px;
+  background: #ffe2d0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+/* Tail on the right, pointing at the robot (used by the closed "Ask me anything" bubble) */
+.wa-in.wa-tail-right {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 2px;
+}
+.wa-in.wa-tail-right::before {
+  left: auto;
+  right: -8px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.wa-time {
+  float: right;
+  margin: 7px 0 -3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--color-muted);
+}
+
 /* ---------- Cassette player ---------- */
 .tape-range {
   -webkit-appearance: none;
@@ -332,33 +399,13 @@ body {
   }
 }
 
-/* ---------- Background sparkle ---------- */
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.1);
-  }
-}
-.twinkle {
-  animation: twinkle 5s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .twinkle {
-    animation: none;
-    opacity: 0.45;
-  }
   .eq[data-playing] i {
     animation: none;
     height: 70%;
   }
   .orb,
-  .orb-label,
+  .dock-label,
   .btn,
   .icon-btn {
     transition-duration: 0.01s;

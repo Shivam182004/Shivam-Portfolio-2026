@@ -27,6 +27,28 @@ export const favouriteSong = {
   youtubeId: "gqthPT8vK7o",
 };
 
+/** The small "desk" widgets beside the robot. Edit freely. */
+export const nowCard = {
+  place: "India", // TODO
+  timeZone: "Asia/Kolkata", // TODO (IANA name)
+};
+
+/** Shown at random on the sticky note. Add or swap lines freely. */
+export const techQuotes: { text: string; author: string }[] = [
+  { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
+  { text: "Programs must be written for people to read, and only incidentally for machines to execute.", author: "Harold Abelson" },
+  { text: "Premature optimization is the root of all evil.", author: "Donald Knuth" },
+  { text: "Simplicity is prerequisite for reliability.", author: "Edsger W. Dijkstra" },
+  { text: "Make it work, make it right, make it fast.", author: "Kent Beck" },
+  { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+  { text: "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.", author: "Martin Fowler" },
+  { text: "The best way to predict the future is to invent it.", author: "Alan Kay" },
+  { text: "Simplicity is the soul of efficiency.", author: "Austin Freeman" },
+  { text: "Code is like humor. When you have to explain it, it's bad.", author: "Cory House" },
+  { text: "Stay hungry. Stay foolish.", author: "Steve Jobs" },
+  { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+];
+
 export type PanelId =
   | "work"
   | "projects"
