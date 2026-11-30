@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Tech Universe
 
-## Getting Started
-
-First, run the development server:
+A one-page interactive portfolio: a small 3D robot developer in the middle, with the sections orbiting around it as floating buttons. Next.js (App Router), Tailwind CSS v4, Framer Motion and React Three Fiber.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Make it yours
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Everything personal is in [`lib/content.ts`](./lib/content.ts): name, links, projects, skills, GitHub card, about text, résumé timeline. Search for `TODO` to find placeholder values.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Résumé:** replace `public/Shivam-Joshi-Resume.pdf` (and `site.resume` if you rename it).
+- **Community photos:** add images to `public/community/` and set `src` on each item in `moments`. Without `src`, a generated illustration is shown.
+- **Contact form:** set `NEXT_PUBLIC_FORM_ENDPOINT` (Formspree, Getform, …) to POST the form. Without it, submitting opens the visitor's mail app with the message prefilled.
+- **Colours / fonts:** `app/globals.css` (`@theme`) and `app/layout.tsx`.
 
-## Learn More
+## How it's built
 
-To learn more about Next.js, take a look at the following resources:
+| Piece | File |
+| --- | --- |
+| Page orchestration, hero, reactions | `components/Universe.tsx` |
+| Orbit (drag, hover, pause) and mobile row | `components/Orbit.tsx` |
+| Popup / bottom sheet, focus handling | `components/Popup.tsx` |
+| Popup placement and hub shift | `lib/placement.ts` |
+| Mascot (primitives only, no model files) | `components/mascot/Mascot3D.tsx` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Three.js is loaded lazily after first paint, so the headline renders immediately with a flat SVG stand-in.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Behaviour notes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Desktop: floating glass popups beside the clicked icon; the mascot and orbit slide aside so they stay visible.
+- Tablet / mobile: bottom sheets (drag the handle down to dismiss). Below 768px the orbit becomes a horizontally scrolling row.
+- Esc, outside click, or the close button dismiss. Focus moves into the popup and returns to the icon on close.
+- `prefers-reduced-motion`: no auto-orbit, bobbing, breathing, cursor-follow or twinkle; popups fade instead of springing.
