@@ -15,59 +15,9 @@ const base = {
   focusable: false,
 };
 
-export const WorkIcon = (p: P) => (
-  <svg {...base} {...p}>
-    <rect x="3" y="7.5" width="18" height="12" rx="3" />
-    <path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5" />
-    <path d="M3 13h18" />
-  </svg>
-);
-
-export const ProjectsIcon = (p: P) => (
-  <svg {...base} {...p}>
-    <rect x="4" y="4" width="7" height="7" rx="2" />
-    <rect x="13" y="4" width="7" height="7" rx="2" />
-    <rect x="4" y="13" width="7" height="7" rx="2" />
-    <rect x="13" y="13" width="7" height="7" rx="2" />
-  </svg>
-);
-
-export const CommunityIcon = (p: P) => (
-  <svg {...base} {...p}>
-    <circle cx="9" cy="8.5" r="3" />
-    <path d="M3.5 19c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5" />
-    <circle cx="17" cy="9.5" r="2.4" />
-    <path d="M16.5 14.6c2.3-.2 3.7 1 4 3.4" />
-  </svg>
-);
-
-export const SkillsIcon = (p: P) => (
-  <svg {...base} {...p}>
-    <path d="m8.5 8-4 4 4 4" />
-    <path d="m15.5 8 4 4-4 4" />
-    <path d="m13.2 5.5-2.4 13" />
-  </svg>
-);
-
 export const GithubIcon = (p: P) => (
   <svg {...base} fill="currentColor" stroke="none" viewBox="0 0 24 24" {...p}>
     <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.93.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12.01 12.01 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z" />
-  </svg>
-);
-
-export const AboutIcon = (p: P) => (
-  <svg {...base} {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M8.5 14.2c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8" />
-    <path d="M9 9.7h.01M15 9.7h.01" strokeWidth="2.4" />
-  </svg>
-);
-
-export const ResumeIcon = (p: P) => (
-  <svg {...base} {...p}>
-    <path d="M6.5 3.5h7.8L19 8.2V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5Z" />
-    <path d="M14 3.7V8.5h4.8" />
-    <path d="M8.5 12.5h7M8.5 15.8h5" />
   </svg>
 );
 
@@ -95,12 +45,6 @@ export const ChatIcon = (p: P) => (
 export const ArrowUpRight = (p: P) => (
   <svg {...base} {...p}>
     <path d="M7 17 17 7M8.5 7H17v8.5" />
-  </svg>
-);
-
-export const DownloadIcon = (p: P) => (
-  <svg {...base} {...p}>
-    <path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M5 19.5h14" />
   </svg>
 );
 
@@ -142,13 +86,3 @@ export const CheckIcon = (p: P) => (
   </svg>
 );
 
-export const hubIcons = {
-  work: WorkIcon,
-  projects: ProjectsIcon,
-  community: CommunityIcon,
-  skills: SkillsIcon,
-  github: GithubIcon,
-  about: AboutIcon,
-  resume: ResumeIcon,
-  contact: MailIcon,
-} as const;

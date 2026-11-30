@@ -15,10 +15,16 @@ export const site = {
   github: "shivamjoshi", // TODO
   linkedin: "https://www.linkedin.com/in/your-handle", // TODO
   whatsapp: "https://wa.me/910000000000", // TODO (set to "" to hide the button)
-  resume: "/Shivam-Joshi-Resume.pdf",
   // Optional: set NEXT_PUBLIC_FORM_ENDPOINT (Formspree, Getform, …) to POST the
   // contact form. Without it the form opens the visitor's mail app instead.
   formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "",
+};
+
+/** The song currently on repeat, played from YouTube (youtu.be/<youtubeId>). */
+export const favouriteSong = {
+  title: "Myself",
+  artist: "Post Malone",
+  youtubeId: "gqthPT8vK7o",
 };
 
 export type PanelId =
@@ -28,7 +34,7 @@ export type PanelId =
   | "skills"
   | "github"
   | "about"
-  | "resume"
+  | "journey"
   | "contact";
 
 export const hubItems: { id: PanelId; label: string; hover: string }[] = [
@@ -38,7 +44,7 @@ export const hubItems: { id: PanelId; label: string; hover: string }[] = [
   { id: "skills", label: "Skills", hover: "See My Toolbox" },
   { id: "github", label: "GitHub", hover: "Peek at GitHub" },
   { id: "about", label: "About", hover: "Read My Story" },
-  { id: "resume", label: "Résumé", hover: "Get My Résumé" },
+  { id: "journey", label: "Journey", hover: "Explore My Journey" },
   { id: "contact", label: "Contact", hover: "Say Hello" },
 ];
 
@@ -49,7 +55,7 @@ export const panelTitles: Record<PanelId, { title: string; kicker: string }> = {
   skills: { title: "Toolbox", kicker: "What I reach for" },
   github: { title: "On GitHub", kicker: "Code in the open" },
   about: { title: "Hi, I'm " + site.firstName, kicker: "The short story" },
-  resume: { title: "Résumé", kicker: "The tidy version" },
+  journey: { title: "My journey", kicker: "From curiosity to community" },
   contact: { title: "Say hello", kicker: "I reply to everyone" },
 };
 
@@ -246,7 +252,7 @@ export const about: { lead: string; text: string }[] = [
   },
   {
     lead: "Right now",
-    text: "Shipping my final-year project and looking for a team where I can grow and build things people actually use.",
+    text: "I'm a founding engineer at Eliya and lead organizer of Cloud Native Indore.",
   },
   {
     lead: "Fun fact",
@@ -254,32 +260,22 @@ export const about: { lead: string; text: string }[] = [
   },
 ];
 
-/* --------------------------------------------------------------- Résumé */
+/* --------------------------------------------------------------- Journey */
 
-export const resume: { group: string; entries: { when: string; what: string; where: string }[] }[] = [
+export const journey = [
   {
-    group: "Experience",
-    entries: [
-      { when: "2025", what: "Software Engineering Intern", where: "Your Company" }, // TODO
-      { when: "2024", what: "Open-source contributor", where: "Various projects" },
-    ],
+    stage: "Where it started",
+    title: "Curiosity for the web",
+    text: "I got hooked on the web by making things and seeing them come to life on the screen.",
   },
   {
-    group: "Education",
-    entries: [{ when: "2022 – 2026", what: "B.Tech, Computer Science", where: "Your University" }], // TODO
+    stage: "What I'm building",
+    title: "Founding Engineer at Eliya",
+    text: "Today, I'm building as a founding engineer at Eliya.",
   },
   {
-    group: "Achievements",
-    entries: [
-      { when: "2025", what: "Finalist, Smart India Hackathon", where: "Team of four" }, // TODO
-      { when: "2024", what: "Led the college coding club", where: "120+ members" },
-    ],
-  },
-  {
-    group: "Certifications",
-    entries: [
-      { when: "2025", what: "AWS Cloud Practitioner", where: "Amazon Web Services" }, // TODO
-      { when: "2024", what: "Responsive Web Design", where: "freeCodeCamp" },
-    ],
+    stage: "Community",
+    title: "Lead Organizer of Cloud Native Indore",
+    text: "I also lead Cloud Native Indore, bringing my interest in technology and community together.",
   },
 ];

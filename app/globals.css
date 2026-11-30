@@ -91,8 +91,9 @@ body {
     0 16px 30px -10px rgba(193, 69, 14, 0.45);
 }
 .orb[aria-expanded="true"] {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-paper-hi);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.22), 0 10px 24px -10px rgba(70, 44, 10, 0.4);
   transform: scale(1.08);
 }
 .orb:active {
@@ -244,6 +245,93 @@ body {
   box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.16);
 }
 
+/* ---------- Cassette player ---------- */
+.tape-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.tape-range:disabled {
+  cursor: default;
+}
+.tape-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--label-ink) var(--p),
+    color-mix(in srgb, var(--label-ink) 28%, transparent) var(--p)
+  );
+}
+.tape-range::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--label-ink) 28%, transparent);
+}
+.tape-range::-moz-range-progress {
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--label-ink);
+}
+.tape-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  border: 2px solid var(--label-bg);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(37, 33, 29, 0.38);
+}
+.tape-range::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  border: 2px solid var(--label-bg);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(37, 33, 29, 0.38);
+}
+
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 16px;
+  height: 16px;
+}
+.eq i {
+  flex: 1;
+  height: 30%;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform-origin: bottom;
+}
+.eq[data-playing] i {
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+.eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+.eq i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+@keyframes eq {
+  from {
+    height: 25%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
 /* ---------- Background sparkle ---------- */
 @keyframes twinkle {
   0%,
@@ -264,6 +352,10 @@ body {
   .twinkle {
     animation: none;
     opacity: 0.45;
+  }
+  .eq[data-playing] i {
+    animation: none;
+    height: 70%;
   }
   .orb,
   .orb-label,

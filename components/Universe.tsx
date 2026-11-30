@@ -7,6 +7,7 @@ import type { LookTarget, Mood } from "./mascot/Mascot3D";
 import { MobileRow, Orbit } from "./Orbit";
 import type { OrbitHandle } from "./Orbit";
 import Popup from "./Popup";
+import NowLooping from "./NowLooping";
 import { RotateIcon } from "./icons";
 import WorkPanel from "./panels/WorkPanel";
 import ProjectsPanel from "./panels/ProjectsPanel";
@@ -14,7 +15,7 @@ import CommunityPanel from "./panels/CommunityPanel";
 import SkillsPanel from "./panels/SkillsPanel";
 import GithubPanel from "./panels/GithubPanel";
 import AboutPanel from "./panels/AboutPanel";
-import ResumePanel from "./panels/ResumePanel";
+import JourneyPanel from "./panels/JourneyPanel";
 import ContactPanel from "./panels/ContactPanel";
 import { site } from "@/lib/content";
 import type { PanelId } from "@/lib/content";
@@ -28,7 +29,7 @@ const panelWidth: Record<PanelId, number> = {
   skills: 480,
   github: 480,
   about: 460,
-  resume: 640,
+  journey: 640,
   contact: 500,
 };
 
@@ -192,12 +193,15 @@ export default function Universe() {
           {site.name}
           <span className="hidden font-body text-[13px] font-normal text-muted sm:inline">/ {site.role}</span>
         </p>
-        <p
-          className={`hidden items-center gap-2 text-[13px] text-muted transition-opacity duration-700 md:flex ${dragged || open ? "opacity-0" : "opacity-100"}`}
-          aria-hidden
-        >
-          <RotateIcon width={15} height={15} /> Drag the orbit to spin it
-        </p>
+        <div className="flex items-center gap-5">
+          <p
+            className={`hidden items-center gap-2 text-[13px] text-muted transition-opacity duration-700 md:flex ${dragged || open ? "opacity-0" : "opacity-100"}`}
+            aria-hidden
+          >
+            <RotateIcon width={15} height={15} /> Drag the orbit to spin it
+          </p>
+          <NowLooping />
+        </div>
       </header>
 
       <main>
@@ -285,7 +289,7 @@ export default function Universe() {
             {open.id === "skills" && <SkillsPanel />}
             {open.id === "github" && <GithubPanel />}
             {open.id === "about" && <AboutPanel />}
-            {open.id === "resume" && <ResumePanel />}
+            {open.id === "journey" && <JourneyPanel />}
             {open.id === "contact" && <ContactPanel onSent={() => react("thumbs", 2800)} />}
           </Popup>
         )}

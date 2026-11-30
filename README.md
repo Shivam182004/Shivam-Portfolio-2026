@@ -10,12 +10,13 @@ npm run build && npm start
 
 ## Make it yours
 
-Everything personal is in [`lib/content.ts`](./lib/content.ts): name, links, projects, skills, GitHub card, about text, résumé timeline. Search for `TODO` to find placeholder values.
+Everything personal is in [`lib/content.ts`](./lib/content.ts): name, links, projects, skills, GitHub card, about text, and journey. Search for `TODO` to find placeholder values.
 
-- **Résumé:** replace `public/Shivam-Joshi-Resume.pdf` (and `site.resume` if you rename it).
+- **Journey:** update the `journey` entries with your story and current roles.
 - **Community photos:** add images to `public/community/` and set `src` on each item in `moments`. Without `src`, a generated illustration is shown.
 - **Contact form:** set `NEXT_PUBLIC_FORM_ENDPOINT` (Formspree, Getform, …) to POST the form. Without it, submitting opens the visitor's mail app with the message prefilled.
 - **Colours / fonts:** `app/globals.css` (`@theme`) and `app/layout.tsx`.
+- **Orbit stickers:** change the `hubStickers` mapping in `components/Orbit.tsx` to use other stickers from `trazo-stickers`.
 
 ## How it's built
 

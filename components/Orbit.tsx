@@ -2,9 +2,29 @@
 
 import { useEffect, useImperativeHandle, useRef } from "react";
 import type { Ref } from "react";
-import { hubIcons } from "./icons";
+import {
+  CrayonBox,
+  HeartCat,
+  HuggingCats,
+  IcedCoffee,
+  LightningBolt,
+  PaperPlane,
+  Rocket,
+  SpiralNotebook,
+} from "trazo-stickers";
 import { hubItems } from "@/lib/content";
 import type { PanelId } from "@/lib/content";
+
+const hubStickers = {
+  work: Rocket,
+  projects: CrayonBox,
+  community: HuggingCats,
+  skills: LightningBolt,
+  github: HeartCat,
+  about: IcedCoffee,
+  journey: SpiralNotebook,
+  contact: PaperPlane,
+} satisfies Record<PanelId, typeof Rocket>;
 
 export type OrbitHandle = {
   /** Icon centre in the orbit's own (unscaled) coordinates. */
@@ -23,7 +43,7 @@ type ButtonProps = {
 };
 
 function HubButton({ id, label, active, onSelect, onHover, onGuard }: ButtonProps) {
-  const Icon = hubIcons[id];
+  const Sticker = hubStickers[id];
   return (
     <button
       type="button"
@@ -41,7 +61,7 @@ function HubButton({ id, label, active, onSelect, onHover, onGuard }: ButtonProp
       onFocus={(e) => e.currentTarget.matches(":focus-visible") && onHover?.(id)}
       onBlur={() => onHover?.(null)}
     >
-      <Icon width={26} height={26} />
+      <Sticker size={46} />
     </button>
   );
 }
